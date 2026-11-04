@@ -10,6 +10,10 @@ import matplotlib.pyplot as plt
 import os
 from typing import Tuple, List, Optional, Union
 from numba import jit
+from matplotlib.colors import ListedColormap
+import matplotlib.pyplot as plt
+import seaborn as sns
+import random
 
 
 @jit(nopython=True, parallel=True)
@@ -406,8 +410,6 @@ def plot_event_map(
     Each event gets a unique color from the colormap, unless binary=True,
     in which case all events are shown in black.
     """
-    from matplotlib.colors import ListedColormap
-    import matplotlib.pyplot as plt
 
 
     if event_map.ndim != 2:
@@ -422,10 +424,12 @@ def plot_event_map(
         vmin, vmax = 0, 1
     else:
         if n_events > 0:
-            base_cmap = plt.get_cmap(cmap, n_events).colors
-            np.random.shuffle(base_cmap)
-            base_cmap = np.concatenate((np.array([[1, 1, 1, 1]]), base_cmap))
-            custom_cmap = ListedColormap(base_cmap)
+            print(n_events)
+            custom_cmap = sns.color_palette("cubehelix", n_events).as_hex()
+            random.shuffle(custom_cmap)
+            custom_cmap.append("#FFFFFF")
+            custom_cmap = custom_cmap[::-1]
+            custom_cmap = ListedColormap(custom_cmap)
 
         else:
             custom_cmap = ListedColormap(['white'])
@@ -502,17 +506,21 @@ def plot_history(data,
 
     fig1 = plt.figure(figsize=(14,7))
     ax1 = fig1.add_subplot(121, projection='3d')
-    ax1.set_zlabel('Velocity', labelpad=10, size=20); ax1.set_xlabel('Time step', size=20); ax1.set_ylabel('Element', size=20)
+    ax1.set_zlabel('Velocity', labelpad=10, size=17); ax1.set_xlabel('Time step', labelpad=10, size=17); ax1.set_ylabel('Element', labelpad=10, size=17)
+
     surf = ax1.plot_surface(
         X, Y, vel,
         cmap=cmap, linewidth=0, antialiased=True
     )
+    ax1.text(2000, 50, z=0.005,s='(b)', fontsize=17)
+    ax1.grid(False)
     fig2 = plt.figure(figsize=(14,7))
     ax2 = fig2.add_subplot(122, projection='3d')
-    ax2.set_zlabel('Displacement', labelpad=10, size=20);ax2.set_xlabel('Time step', size=20);ax2.set_ylabel('Element', size=20)
+    ax2.set_zlabel('Displacement', labelpad=10, size=17);ax2.set_xlabel('Time step', size=17);ax2.set_ylabel('Element', size=17)
     surf = ax2.plot_surface(X, Y, pos, cmap=cmap,
                             linewidth=0, antialiased=True
                             )
+    ax2.grid(False)
     if v_zlim: ax1.set_zlim(v_zlim)
     if x_zlim: ax2.set_zlim(x_zlim)
 

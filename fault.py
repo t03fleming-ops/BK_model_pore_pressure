@@ -308,7 +308,7 @@ class Fault:
         shear = self.l2 * laplacian(U) + self.pll_spd * t - U
         d2u_dt2 = np.zeros_like(U)
         stick = (v <= 0) & (shear <= 1.0)
-        v[stick & (v < 0)] = 0
+        v[stick] = 0
         slip = ~stick
 
         d2u_dt2[slip] = shear[slip] - np.sign(v[slip]) * phi(2 * self.alpha * np.abs(v[slip]))
@@ -368,7 +368,7 @@ class Fault:
         shear = self.l2 * laplacian(U) + self.pll_spd * t - U
         d2u_dt2 = np.zeros_like(U)
         stick = (v <= 0) & (shear <= abs(f0))
-        v[stick & (v < 0)] = 0
+        v[stick] = 0
         slip = ~stick
 
         d2u_dt2[slip] = shear[slip] - np.sign(v[slip]) * abs(f0) * phi(2 * self.alpha * np.abs(v[slip]))
@@ -415,7 +415,7 @@ class Fault:
         shear = (1 / self.block_spacing ** 2) * laplacian(U) + self.pll_spd * t - U
         d2u_dt2 = np.zeros_like(U)
         stick = (v <= 0) & (shear <= abs(f0))
-        v[stick & (v < 0)] = 0
+        v[stick] = 0
         slip = ~stick
 
         d2u_dt2[slip] = shear[slip] - np.sign(v[slip]) * abs(f0) * phi(2 * self.alpha * np.abs(v[slip])) + (self.n/self.block_spacing**2)*laplacian(v)[slip]
@@ -452,7 +452,7 @@ class Fault:
         shear = (1/self.block_spacing**2) * laplacian(U) + self.pll_spd * t - U
         d2u_dt2 = np.zeros_like(U)
         stick = (v <= 0) & (shear <= 1.0)
-        v[stick & (v < 0)] = 0
+        v[stick] = 0
         slip = ~stick
 
         d2u_dt2[slip] = shear[slip] - np.sign(v[slip]) * phi(2 * self.alpha * np.abs(v[slip])) + (self.n/self.block_spacing**2)*laplacian(v)[slip]
@@ -500,7 +500,7 @@ class Fault:
         shear = self.l2 * laplacian(U) + self.pll_spd * t - U
         d2u_dt2 = np.zeros_like(U)
         stick = (v <= 0) & (shear <= 1.0)
-        v[stick & (v < 0)] = 0
+        v[stick] = 0
         self.U0[stick] = U[stick]
         slip = ~stick
 

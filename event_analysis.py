@@ -385,6 +385,7 @@ def plot_GR(
         title: Optional[str] = 'Gutenberg-Richter Distribution',
         fig_ax: Optional[Tuple[object, object]] = None,
         label: Optional[str] = None,
+        label_size: Optional[float] = 15,
         linestyle: Optional[str] = '--',
         marker: Optional[str] = '.',
         markersize: Optional[float] = 5,
@@ -484,12 +485,10 @@ def plot_GR(
 
     if not fig_ax:
         fig, ax = plt.subplots(figsize=figsize)
-        ax.grid(visible=True, which='minor', linestyle='--')
-        ax.grid(visible=True, which='major', linestyle='-')
-        ax.xaxis.set_major_locator(ticker.MultipleLocator(2.5))
-        ax.minorticks_on()
+        ax.xaxis.set_major_locator(ticker.MultipleLocator(2))
     else:
         fig, ax = fig_ax
+        ax.xaxis.set_major_locator(ticker.MultipleLocator(2))
     events[:, 2] = events[:, 2] * element_size if element_size else events[:, 2]
     mags = np.log(events[:, 2]) / np.log(log_base)
     mags = mags[mags > cutoff] if cutoff else mags
@@ -518,14 +517,13 @@ def plot_GR(
     if log_base == 10:
         ax.plot(mu, np.log10(R_mu), label=label, linestyle=linestyle, marker=marker, markersize=markersize,
                 linewidth=linewidth, alpha=alpha, color=color)
-        ax.set_ylabel('log₁₀(R(μ))', size=20)
+        ax.set_ylabel('log₁₀(R(μ))', size=label_size, labelpad=-0.1)
     else:
         ax.plot(mu, np.log(R_mu), label=label, linestyle=linestyle, marker=marker, markersize=markersize,
                 linewidth=linewidth, alpha=alpha, color=color)
-        ax.set_ylabel('ln(R(μ))', size=20)
+        ax.set_ylabel('ln(R(μ))', size=label_size, labelpad=-0.1)
 
-    ax.set_xlabel('Magnitude (μ)', size=15)
+    ax.set_xlabel('Magnitude (μ)', size=label_size, labelpad=-0.1)
     ax.set_title(title)
-    ax.grid(True, alpha=0.3)
     if slope:
         return slope
