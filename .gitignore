@@ -1,2 +1,11 @@
 .venv
 Notify.py
+*.ipynb
+sim_run_temp_files
+for event plot
+event_data_SRF
+Event maps
+Constant pore pressure
+__pycache__
+.idea
+Notify.py

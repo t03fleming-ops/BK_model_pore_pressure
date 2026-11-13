@@ -463,7 +463,8 @@ def plot_history(data,
                  cmap : str = 'viridis',
                  return_fig=False,
                  v_zlim : tuple=None,
-                 x_zlim : tuple=None):
+                 x_zlim : tuple=None,
+                 time_step : float = 0.001,):
     """Plot a simulation history as 3D surfaces.
 
     Parameters
@@ -489,6 +490,13 @@ def plot_history(data,
     """
     import matplotlib.pyplot as plt
     plt.tight_layout()
+    plt.rcParams['font.family'] = 'serif'
+    plt.rcParams['font.serif'] = ['Times New Roman']
+    plt.rcParams['mathtext.fontset'] = 'custom'
+    plt.rcParams['mathtext.rm'] = 'Times New Roman'
+    plt.rcParams['mathtext.it'] = 'Times New Roman:italic'
+    plt.rcParams['mathtext.bf'] = 'Times New Roman:bold'
+
     if len(data.shape) != 3:
         raise ValueError(f"data must be 3D, got shape {data.shape}")
     if data.shape[0] != 2:
@@ -497,7 +505,7 @@ def plot_history(data,
     n_steps = data.shape[2]
 
     rest_pos = np.arange(n_blocks)
-    time = np.arange(n_steps)
+    time = np.arange(n_steps)*time_step
 
     vel = data[1, :, :].T
     pos = data[0, :, :].T
@@ -506,21 +514,26 @@ def plot_history(data,
 
     fig1 = plt.figure(figsize=(14,7))
     ax1 = fig1.add_subplot(121, projection='3d')
-    ax1.set_zlabel('Velocity', labelpad=10, size=17); ax1.set_xlabel('Time step', labelpad=10, size=17); ax1.set_ylabel('Element', labelpad=10, size=17)
+    ax1.set_zlabel('u\u0307', labelpad=20, size=20); ax1.set_xlabel('t', labelpad=10, size=20); ax1.set_ylabel('Block number', labelpad=10, size=20)
 
     surf = ax1.plot_surface(
         X, Y, vel,
         cmap=cmap, linewidth=0, antialiased=True
     )
-    ax1.text(2000, 50, z=0.005,s='(b)', fontsize=17)
+
     ax1.grid(False)
+    ax1.tick_params(axis='z', labelsize=20, pad=10)
+    ax1.tick_params(axis='both', labelsize=20)
+    ax1.text(0, 50, z=0.005, s='(b) p=0.75', fontsize=20)
     fig2 = plt.figure(figsize=(14,7))
     ax2 = fig2.add_subplot(122, projection='3d')
-    ax2.set_zlabel('Displacement', labelpad=10, size=17);ax2.set_xlabel('Time step', size=17);ax2.set_ylabel('Element', size=17)
+    ax2.set_zlabel('u', labelpad=20, size=20);ax2.set_xlabel('t', labelpad=10, size=20);ax2.set_ylabel('Block number', labelpad=10, size=20)
     surf = ax2.plot_surface(X, Y, pos, cmap=cmap,
                             linewidth=0, antialiased=True
                             )
     ax2.grid(False)
+    ax2.tick_params(axis='z', labelsize=20, pad=10)
+    ax2.tick_params(axis='both', labelsize=20)
     if v_zlim: ax1.set_zlim(v_zlim)
     if x_zlim: ax2.set_zlim(x_zlim)
 

@@ -517,13 +517,13 @@ def plot_GR(
     if log_base == 10:
         ax.plot(mu, np.log10(R_mu), label=label, linestyle=linestyle, marker=marker, markersize=markersize,
                 linewidth=linewidth, alpha=alpha, color=color)
-        ax.set_ylabel('log₁₀(R(μ))', size=label_size, labelpad=-0.1)
+        ax.set_ylabel('log₁₀(R(m))', size=label_size, labelpad=-0.1)
     else:
         ax.plot(mu, np.log(R_mu), label=label, linestyle=linestyle, marker=marker, markersize=markersize,
                 linewidth=linewidth, alpha=alpha, color=color)
-        ax.set_ylabel('ln(R(μ))', size=label_size, labelpad=-0.1)
+        ax.set_ylabel('ln R(m)', size=label_size, labelpad=-0.1)
 
-    ax.set_xlabel('Magnitude (μ)', size=label_size, labelpad=-0.1)
+    ax.set_xlabel('Magnitude, m', size=label_size, labelpad=-0.1)
     ax.set_title(title)
     if slope:
         return slope
