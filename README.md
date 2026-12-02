@@ -4,6 +4,7 @@ Numerical simulation code by Toby Fleming ([github.com/t03fleming-ops/BK_model_p
 
 For architecture diagrams and a full logic walkthrough, see [CODE_LOGIC.md](CODE_LOGIC.md).
 
+If using please cite as: Fleming, T. and Alghannam, M. (2026) Effect of Pore Pressure on a Burridge–Knopoff Fault Model [Manuscript in review], King Abdullah University of Science and Technology.
 ---
 
 ## Research Goal
