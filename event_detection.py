@@ -524,7 +524,7 @@ def plot_history(data,
     ax1.grid(False)
     ax1.tick_params(axis='z', labelsize=20, pad=10)
     ax1.tick_params(axis='both', labelsize=20)
-    ax1.text(0, 50, z=0.005, s='(b) p=0.75', fontsize=20)
+
     fig2 = plt.figure(figsize=(14,7))
     ax2 = fig2.add_subplot(122, projection='3d')
     ax2.set_zlabel('u', labelpad=20, size=20);ax2.set_xlabel('t', labelpad=10, size=20);ax2.set_ylabel('Block number', labelpad=10, size=20)

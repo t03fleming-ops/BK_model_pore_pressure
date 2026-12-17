@@ -5,18 +5,22 @@ import matplotlib.pyplot as plt
 from natsort import realsorted
 from scipy.stats import linregress
 from matplotlib import ticker
+import matplotlib as mpl
 
 def comp_avrg_event_duration(dir: str,
                              mag_range: Optional[tuple] or Optional[float] = None,
                              log_base: Optional[float] = np.e,
-                             major_tick_interval: Optional[float] = 0.1,
+                             element_size : Optional[float] = 0.0625,
+                             major_tick_interval: Optional[float] = 0.2,
                              marker_style: Optional[str] = 'o',
                              linestyle: Optional[str] = '-',
                              color: Optional[str] = 'b',
                              cmap : Optional[str] = None,
                              label: Optional[str] = '',
+                             label_size: Optional[float] = 20,
                              filter_slow_slip : bool = False,
-                             fig_ax = None):
+                             fig_ax = None,
+                             return_data: bool = False):
     """Plot mean event duration against pore-pressure ratio for event files.
 
     Loads each ``.npy`` file in ``dir`` (skipping ``.DS_Store``), where each
@@ -77,6 +81,18 @@ def comp_avrg_event_duration(dir: str,
         ``marker_style`` or ``color`` is not a string; or if ``log_base``
         cannot be converted to a float.
     """
+    plt.style.use('default')
+    plt.rcParams['font.family'] = 'serif'
+    plt.rcParams['font.serif'] = ['Times New Roman']
+    plt.rcParams['mathtext.fontset'] = 'custom'
+    plt.rcParams['mathtext.rm'] = 'Times New Roman'
+    plt.rcParams['mathtext.it'] = 'Times New Roman:italic'
+    plt.rcParams['mathtext.bf'] = 'Times New Roman:bold'
+
+    mpl.rcParams['xtick.labelsize'] = label_size
+    mpl.rcParams['ytick.labelsize'] = label_size
+    plt.minorticks_off()
+
     if not isinstance(mag_range, tuple) and not isinstance(mag_range, (float,int)) and not mag_range == None:
         raise TypeError("mag_range must be either a tuple or a float")
     if  not isinstance(marker_style, str) or not isinstance(color, str):
@@ -85,9 +101,9 @@ def comp_avrg_event_duration(dir: str,
         log_base = float(log_base)
     except:
         raise TypeError("log_base must be a number")
-    if fig_ax: fig = fig_ax[0] ; ax = fig_ax[1] ;ax.set_ylabel('Event duration', size=20);ax.set_xlabel('Pore Pressure ratio', size=20)
+    if fig_ax: fig = fig_ax[0] ; ax = fig_ax[1] ;ax.set_ylabel('Mean event duration', size=20);ax.set_xlabel('Pore-Pressure ratio, p', size=20)
     else: fig, ax = plt.subplots(figsize=(10, 7.5))
-    ax.grid(visible=True, which='major', linestyle='--')
+
     pprs = []
     time_avrgs = []
 
@@ -99,10 +115,13 @@ def comp_avrg_event_duration(dir: str,
 
         events = np.load(dir + '/' + filename, allow_pickle=True)
         events = np.vstack(events)
+        events = events[events[:,0] > 5000]
+        events[:, 2] = events[:, 2] * element_size if element_size else events[:, 2]
         with np.errstate(divide="ignore", invalid="ignore"):
             events[:, 2] = np.log(events[:, 2]) / np.log(log_base)
+
         if filter_slow_slip:
-            events = events[events[:,0] > 5000]
+
             events = events[(events[:,1] - events[:,0]) < 75]
         if type(mag_range) == tuple:
             lower = mag_range[0];
@@ -121,8 +140,9 @@ def comp_avrg_event_duration(dir: str,
 
 
     ax.xaxis.set_major_locator(ticker.MultipleLocator(major_tick_interval))
-    ax.plot(pprs, time_avrgs, marker=marker_style, linestyle=linestyle, c=color, label=label)
-    return fig, ax
+    ax.semilogy(pprs, time_avrgs, marker=marker_style, linestyle=linestyle, c=color, label=label)
+    if return_data:
+        return np.asarray([pprs, time_avrgs])
 
 def recurrence_time(
         events,
@@ -395,6 +415,7 @@ def plot_GR(
         cutoff: Optional[float] = None,
         cutoff_at_peak: Optional[bool] = None,
         element_size: Optional[float] = None,
+        return_data = False,
 ) -> Optional[float]:
     """Plot a Gutenberg-Richter frequency-magnitude distribution.
 
@@ -522,8 +543,10 @@ def plot_GR(
         ax.plot(mu, np.log(R_mu), label=label, linestyle=linestyle, marker=marker, markersize=markersize,
                 linewidth=linewidth, alpha=alpha, color=color)
         ax.set_ylabel('ln R(m)', size=label_size, labelpad=-0.1)
-
+    np.save(f'figure1.csv', np.asarray([mu,np.log(R_mu)]))
     ax.set_xlabel('Magnitude, m', size=label_size, labelpad=-0.1)
     ax.set_title(title)
     if slope:
         return slope
+    elif return_data:
+        return np.asarray([mu, np.log(R_mu)])
